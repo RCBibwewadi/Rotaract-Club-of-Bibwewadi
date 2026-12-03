@@ -1,27 +1,73 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import Link from 'next/link';
-import { ArrowBigDown, ArrowBigUp, MessageSquare } from 'lucide-react';
+import { ArrowBigDown, ArrowBigUp, Check, MessageSquare, Share2 } from 'lucide-react';
 import { appFetch, timeAgo } from '@/lib/app/client';
 import { useAuthStore } from '@/lib/auth-store';
 import type { Idea } from '@/lib/app/types';
 import { Avatar } from './Screen';
+
+const IDEA_UPDATE = 'idea:update';
+
+/**
+ * Tells every mounted screen an idea changed, so a vote or comment made on the
+ * post page shows on the feed card too (and the other way round).
+ */
+export function broadcastIdea(ideaId: string, next: Partial<Idea>) {
+  window.dispatchEvent(new CustomEvent(IDEA_UPDATE, { detail: { ideaId, next } }));
+}
+
+export function useIdeaUpdates(apply: (ideaId: string, next: Partial<Idea>) => void) {
+  const onUpdate = useEffectEvent((e: Event) => {
+    const { ideaId, next } = (e as CustomEvent<{ ideaId: string; next: Partial<Idea> }>).detail;
+    apply(ideaId, next);
+  });
+  useEffect(() => {
+    window.addEventListener(IDEA_UPDATE, onUpdate);
+    return () => window.removeEventListener(IDEA_UPDATE, onUpdate);
+  }, []);
+}
+
+/** Opens the phone's share sheet; browsers without one get the link copied. */
+function ShareButton({ idea }: { idea: Idea }) {
+  const [copied, setCopied] = useState(false);
+
+  const share = async () => {
+    const url = `${window.location.origin}/app/ideas/${idea.idea_id}`;
+    if (navigator.share) {
+      // A dismissed share sheet rejects; nothing to do about it.
+      await navigator.share({ title: idea.title, text: idea.title, url }).catch(() => {});
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt('Copy this link', url);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={share}
+      aria-label={copied ? 'Link copied' : 'Share idea'}
+      className="ml-auto flex items-center gap-1.5 rounded-full border border-accent bg-app-plum/5 px-3 py-2 text-sm font-medium text-app-plum/60"
+    >
+      {copied ? <Check size={16} aria-hidden /> : <Share2 size={16} aria-hidden />}
+      {copied ? 'Copied' : 'Share'}
+    </button>
+  );
+}
 
 /**
  * Vote control shared by the feed card and the post page. Votes apply
  * optimistically and roll back if the write fails, so tapping stays instant on
  * a phone connection.
  */
-export function VoteControls({
-  idea,
-  onChange,
-  size = 'sm',
-}: {
-  idea: Idea;
-  onChange: (next: Pick<Idea, 'score' | 'my_vote'>) => void;
-  size?: 'sm' | 'lg';
-}) {
+export function VoteControls({ idea, size = 'sm' }: { idea: Idea; size?: 'sm' | 'lg' }) {
   const [busy, setBusy] = useState(false);
   const iconSize = size === 'lg' ? 24 : 20;
   const myId = useAuthStore((state) => state.member?.member_id);
@@ -30,22 +76,24 @@ export function VoteControls({
   // Mirrors the server's rule: a vote may not push the score below zero.
   const allowed = (value: -1 | 0 | 1) => idea.score - idea.my_vote + value >= 0;
 
+  const update = (next: Pick<Idea, 'score' | 'my_vote'>) => broadcastIdea(idea.idea_id, next);
+
   const cast = async (direction: -1 | 1) => {
     if (busy || isAuthor) return;
     const value = idea.my_vote === direction ? 0 : direction;
     if (!allowed(value)) return;
     const previous = { score: idea.score, my_vote: idea.my_vote };
 
-    onChange({ score: idea.score - idea.my_vote + value, my_vote: value });
+    update({ score: idea.score - idea.my_vote + value, my_vote: value });
     setBusy(true);
     try {
       const result = await appFetch<{ score: number; my_vote: -1 | 0 | 1 }>(
         `/api/ideas/${idea.idea_id}/vote`,
         { method: 'POST', body: JSON.stringify({ value }) },
       );
-      onChange({ score: result.score, my_vote: result.my_vote });
+      update({ score: result.score, my_vote: result.my_vote });
     } catch {
-      onChange(previous);
+      update(previous);
     } finally {
       setBusy(false);
     }
@@ -93,13 +141,7 @@ export function VoteControls({
   );
 }
 
-export default function IdeaCard({
-  idea,
-  onChange,
-}: {
-  idea: Idea;
-  onChange: (next: Pick<Idea, 'score' | 'my_vote'>) => void;
-}) {
+export default function IdeaCard({ idea }: { idea: Idea }) {
   return (
     <article className="rounded-2xl border border-accent bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
       <div className="flex items-center gap-2.5">
@@ -131,7 +173,7 @@ export default function IdeaCard({
       </Link>
 
       <div className="mt-3 flex items-center gap-3">
-        <VoteControls idea={idea} onChange={onChange} />
+        <VoteControls idea={idea} />
         <Link
           href={`/app/ideas/${idea.idea_id}`}
           className="flex items-center gap-1.5 rounded-full border border-accent bg-app-plum/5 px-3 py-2 text-sm font-medium text-app-plum/60"
@@ -140,6 +182,7 @@ export default function IdeaCard({
           {idea.comment_count}
           <span className="sr-only"> comments</span>
         </Link>
+        <ShareButton idea={idea} />
       </div>
     </article>
   );
