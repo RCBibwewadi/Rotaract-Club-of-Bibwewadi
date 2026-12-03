@@ -6,6 +6,7 @@ export const ANNOUNCEMENT_SELECT = `
   title,
   body,
   image_url,
+  pdf_url,
   created_at,
   members (
     member_id,
@@ -18,6 +19,7 @@ export const CreateAnnouncementSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(200),
   body: z.string().trim().max(5000).default(''),
   image_url: z.string().url().max(1000).nullable().optional(),
+  pdf_url: z.string().url().max(1000).nullable().optional(),
 });
 
 /** An edit may send any subset of the fields; an empty body is a valid clear. */

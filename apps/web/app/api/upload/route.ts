@@ -7,7 +7,7 @@ import path from 'path';
 
 const ALLOWED_IMAGES = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'];
 const ALLOWED_VIDEOS = ['.mp4', '.webm', '.mov'];
-const ALLOWED_EXTS = [...ALLOWED_IMAGES, ...ALLOWED_VIDEOS];
+const ALLOWED_EXTS = [...ALLOWED_IMAGES, ...ALLOWED_VIDEOS, '.pdf'];
 const MAX_SIZE = 50 * 1024 * 1024; // 50 MB
 
 async function uploadFile(file: File, folder: string) {

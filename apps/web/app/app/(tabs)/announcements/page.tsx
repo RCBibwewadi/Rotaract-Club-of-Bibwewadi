@@ -3,6 +3,7 @@
 import { timeAgo, useResource } from '@/lib/app/client';
 import type { Announcement } from '@/lib/app/types';
 import { Screen, Loading, ErrorState, EmptyState } from '@/components/app/Screen';
+import PdfLink from '@/components/app/PdfLink';
 
 export default function AnnouncementsPage() {
   const notices = useResource<Announcement[]>('/api/announcements');
@@ -43,6 +44,7 @@ export default function AnnouncementsPage() {
                 loading="lazy"
               />
             )}
+            {notice.pdf_url && <PdfLink url={notice.pdf_url} />}
             {notice.members && (
               <p className="mt-3 text-xs text-app-plum/40">Posted by {notice.members.full_name}</p>
             )}
