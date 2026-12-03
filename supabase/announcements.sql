@@ -20,3 +20,6 @@ create index if not exists announcements_created_at_idx
   on public.announcements (created_at desc);
 
 alter table public.announcements enable row level security;
+
+-- Optional PDF attachment members can download from the announcement.
+alter table public.announcements add column if not exists pdf_url text;

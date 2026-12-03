@@ -1,12 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { FileText, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { timeAgo, useResource, ApiError } from '@/lib/app/client';
 import { adminFetch } from '@/lib/app/admin';
 import type { Announcement } from '@/lib/app/types';
 import { Loading, ErrorState, EmptyState } from '@/components/app/Screen';
 import AdminScreen, { NoticeBanner, useNotice } from '@/components/app/AdminScreen';
+import MediaField from '@/components/app/MediaField';
+import PdfLink from '@/components/app/PdfLink';
 
 const fieldClass =
   'w-full rounded-2xl border border-app-plum/10 bg-white px-4 py-3.5 text-[15px] text-app-plum ' +
@@ -105,6 +107,7 @@ export default function AdminAnnouncementsPage() {
                 loading="lazy"
               />
             )}
+            {item.pdf_url && <PdfLink url={item.pdf_url} />}
           </li>
         ))}
       </ul>
@@ -144,6 +147,7 @@ function ComposeSheet({
   const [title, setTitle] = useState(announcement?.title ?? '');
   const [body, setBody] = useState(announcement?.body ?? '');
   const [imageUrl, setImageUrl] = useState(announcement?.image_url ?? '');
+  const [pdfUrl, setPdfUrl] = useState(announcement?.pdf_url ?? '');
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState('');
 
@@ -168,6 +172,7 @@ function ComposeSheet({
             title: title.trim(),
             body: body.trim(),
             image_url: imageUrl.trim() || null,
+            pdf_url: pdfUrl || null,
           }),
         },
       );
@@ -222,6 +227,15 @@ function ComposeSheet({
           maxLength={5000}
           placeholder="What do members need to know?"
           className={`${fieldClass} resize-none`}
+        />
+
+        <MediaField
+          label="PDF"
+          icon={FileText}
+          accept="application/pdf,.pdf"
+          folder="announcements"
+          value={pdfUrl}
+          onChange={setPdfUrl}
         />
 
         {error && (

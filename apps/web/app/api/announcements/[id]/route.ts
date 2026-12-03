@@ -32,6 +32,7 @@ export async function PATCH(
       .update({
         ...patch,
         ...(patch.image_url !== undefined ? { image_url: patch.image_url || null } : {}),
+        ...(patch.pdf_url !== undefined ? { pdf_url: patch.pdf_url || null } : {}),
       })
       .eq('announcement_id', id)
       .select(ANNOUNCEMENT_SELECT)

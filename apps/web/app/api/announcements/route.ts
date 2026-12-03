@@ -60,6 +60,7 @@ export async function POST(request: NextRequest) {
         title: body.title,
         body: body.body,
         image_url: body.image_url || null,
+        pdf_url: body.pdf_url || null,
       })
       .select(ANNOUNCEMENT_SELECT)
       .single();

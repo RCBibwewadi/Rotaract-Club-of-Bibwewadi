@@ -35,6 +35,7 @@ export interface Announcement {
   title: string;
   body: string;
   image_url: string | null;
+  pdf_url: string | null;
   created_at: string;
   members: AppMemberRef | null;
 }
