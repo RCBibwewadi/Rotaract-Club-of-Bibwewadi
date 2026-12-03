@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from 'react';
 import Link from 'next/link';
-import { ArrowBigDown, ArrowBigUp, Check, MessageSquare, Share2 } from 'lucide-react';
+import { ArrowBigDown, ArrowBigUp, MessageSquare } from 'lucide-react';
 import { appFetch, timeAgo } from '@/lib/app/client';
 import { useAuthStore } from '@/lib/auth-store';
 import type { Idea } from '@/lib/app/types';
@@ -27,39 +27,6 @@ export function useIdeaUpdates(apply: (ideaId: string, next: Partial<Idea>) => v
     window.addEventListener(IDEA_UPDATE, onUpdate);
     return () => window.removeEventListener(IDEA_UPDATE, onUpdate);
   }, []);
-}
-
-/** Opens the phone's share sheet; browsers without one get the link copied. */
-function ShareButton({ idea }: { idea: Idea }) {
-  const [copied, setCopied] = useState(false);
-
-  const share = async () => {
-    const url = `${window.location.origin}/app/ideas/${idea.idea_id}`;
-    if (navigator.share) {
-      // A dismissed share sheet rejects; nothing to do about it.
-      await navigator.share({ title: idea.title, text: idea.title, url }).catch(() => {});
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.prompt('Copy this link', url);
-    }
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={share}
-      aria-label={copied ? 'Link copied' : 'Share idea'}
-      className="ml-auto flex items-center gap-1.5 rounded-full border border-accent bg-app-plum/5 px-3 py-2 text-sm font-medium text-app-plum/60"
-    >
-      {copied ? <Check size={16} aria-hidden /> : <Share2 size={16} aria-hidden />}
-      {copied ? 'Copied' : 'Share'}
-    </button>
-  );
 }
 
 /**
@@ -182,7 +149,6 @@ export default function IdeaCard({ idea }: { idea: Idea }) {
           {idea.comment_count}
           <span className="sr-only"> comments</span>
         </Link>
-        <ShareButton idea={idea} />
       </div>
     </article>
   );
