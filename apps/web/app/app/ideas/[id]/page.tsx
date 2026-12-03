@@ -7,7 +7,7 @@ import { appFetch, timeAgo, useResource, ApiError } from '@/lib/app/client';
 import type { Idea, IdeaComment } from '@/lib/app/types';
 import { Loading, ErrorState, Avatar } from '@/components/app/Screen';
 import PullToRefresh, { refreshApp } from '@/components/app/PullToRefresh';
-import { VoteControls } from '@/components/app/IdeaCard';
+import { VoteControls, broadcastIdea, useIdeaUpdates } from '@/components/app/IdeaCard';
 import { useAuthStore } from '@/lib/auth-store';
 
 export default function IdeaPage({ params }: { params: Promise<{ id: string }> }) {
@@ -16,6 +16,10 @@ export default function IdeaPage({ params }: { params: Promise<{ id: string }> }
 
   const idea = useResource<Idea>(`/api/ideas/${id}`);
   const comments = useResource<IdeaComment[]>(`/api/ideas/${id}/comments`);
+
+  useIdeaUpdates((ideaId, next) => {
+    if (ideaId === id && idea.data) idea.set({ ...idea.data, ...next });
+  });
 
   const myId = useAuthStore((state) => state.member?.member_id);
   const isAuthor = !!myId && idea.data?.author?.member_id === myId;
@@ -60,7 +64,7 @@ export default function IdeaPage({ params }: { params: Promise<{ id: string }> }
         body: JSON.stringify({ body }),
       });
       comments.set([...(comments.data ?? []), comment]);
-      if (idea.data) idea.set({ ...idea.data, comment_count: idea.data.comment_count + 1 });
+      if (idea.data) broadcastIdea(id, { comment_count: idea.data.comment_count + 1 });
       setDraft('');
     } catch (err) {
       setPostError(err instanceof ApiError ? err.message : 'Could not post your comment');
@@ -186,11 +190,7 @@ export default function IdeaPage({ params }: { params: Promise<{ id: string }> }
                 )}
 
                 <div className="mt-4">
-                  <VoteControls
-                    idea={idea.data}
-                    size="lg"
-                    onChange={(next) => idea.data && idea.set({ ...idea.data, ...next })}
-                  />
+                  <VoteControls idea={idea.data} size="lg" />
                 </div>
               </article>
 

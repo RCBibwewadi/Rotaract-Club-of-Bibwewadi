@@ -6,20 +6,22 @@ import { Loader2 } from 'lucide-react';
 import { appFetch, useResource } from '@/lib/app/client';
 import type { Idea, IdeaFeed } from '@/lib/app/types';
 import { Screen, Loading, ErrorState, EmptyState } from '@/components/app/Screen';
-import IdeaCard from '@/components/app/IdeaCard';
+import IdeaCard, { useIdeaUpdates } from '@/components/app/IdeaCard';
 import Fab from '@/components/app/Fab';
 
 export default function IdeasPage() {
   const feed = useResource<IdeaFeed>('/api/ideas');
   const [loadingMore, setLoadingMore] = useState(false);
 
-  const patch = (ideaId: string, next: Pick<Idea, 'score' | 'my_vote'>) => {
+  const patch = (ideaId: string, next: Partial<Idea>) => {
     if (!feed.data) return;
     feed.set({
       ...feed.data,
       ideas: feed.data.ideas.map((idea) => (idea.idea_id === ideaId ? { ...idea, ...next } : idea)),
     });
   };
+
+  useIdeaUpdates(patch);
 
   const loadMore = async () => {
     if (!feed.data || loadingMore) return;
@@ -36,8 +38,8 @@ export default function IdeasPage() {
 
   return (
     <Screen
-      title="IdeaVerse"
-      subtitle="Think it. Share it. Build it together."
+      title="Ink it"
+      subtitle="Unfiltered thoughts, Unfiltered you"
     >
       {feed.loading && <Loading label="Loading ideas" />}
 
@@ -63,7 +65,7 @@ export default function IdeasPage() {
           <ul className="space-y-3">
             {feed.data.ideas.map((idea) => (
               <li key={idea.idea_id}>
-                <IdeaCard idea={idea} onChange={(next) => patch(idea.idea_id, next)} />
+                <IdeaCard idea={idea} />
               </li>
             ))}
           </ul>
