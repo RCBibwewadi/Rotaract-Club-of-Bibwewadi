@@ -22,7 +22,7 @@ export interface Tab {
 
 /** The six bottom-bar destinations, in display order. */
 export const TABS: Tab[] = [
-  { href: '/app/ideas', label: 'IdeaVerse', icon: Lightbulb },
+  { href: '/app/ideas', label: 'Ink it', icon: Lightbulb },
   { href: '/app/schedule', label: 'The Calendar', short: 'Calendar', icon: CalendarDays },
   { href: '/app/announcements', label: 'The Bulletin', short: 'Bulletin', icon: Megaphone },
   { href: '/app/referrals', label: 'The Connect', short: 'Connect', icon: Handshake },

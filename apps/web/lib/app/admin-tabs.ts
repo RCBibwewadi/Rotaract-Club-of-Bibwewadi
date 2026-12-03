@@ -7,7 +7,7 @@ export const ADMIN_TABS: Tab[] = [
   { href: '/app/admin/members', label: 'Members', icon: Users },
   { href: '/app/admin/events', label: 'Events', icon: CalendarDays },
   { href: '/app/admin/registrations', label: 'Registrations', short: 'Forms', icon: ClipboardList },
-  { href: '/app/admin/ideas', label: 'IdeaVerse', short: 'Ideas', icon: Lightbulb },
+  { href: '/app/admin/ideas', label: 'Ink it', short: 'Ideas', icon: Lightbulb },
   { href: '/app/admin/referrals', label: 'The Connect', short: 'Connect', icon: Handshake },
 ];
 

@@ -9,6 +9,7 @@ import { Loading, ErrorState, Avatar } from '@/components/app/Screen';
 import PullToRefresh, { refreshApp } from '@/components/app/PullToRefresh';
 import { VoteControls, broadcastIdea, useIdeaUpdates } from '@/components/app/IdeaCard';
 import { useAuthStore } from '@/lib/auth-store';
+import { HOME_TAB } from '@/lib/app/tabs';
 
 export default function IdeaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -81,13 +82,14 @@ export default function IdeaPage({ params }: { params: Promise<{ id: string }> }
       >
         <button
           type="button"
-          onClick={() => router.back()}
+          // Opened from a shared link there is no in-app page to go back to.
+          onClick={() => (window.history.length > 1 ? router.back() : router.replace(HOME_TAB))}
           aria-label="Back"
           className="-ml-1 rounded-full p-1.5 text-app-plum"
         >
           <ArrowLeft size={22} aria-hidden />
         </button>
-        <span className="flex-1 text-base font-semibold text-app-plum">IdeaVerse</span>
+        <span className="flex-1 text-base font-semibold text-app-plum">Ink it</span>
         <button
           type="button"
           onClick={refreshApp}
