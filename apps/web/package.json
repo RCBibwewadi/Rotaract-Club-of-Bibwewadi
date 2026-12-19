@@ -6,11 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "trigger:dev": "trigger dev",
+    "trigger:deploy": "trigger deploy"
   },
   "dependencies": {
     "@rcb-2.0/shared": "workspace:*",
     "@supabase/supabase-js": "^2.106.2",
+    "@trigger.dev/sdk": "^4.9.10",
     "bcrypt": "^5.1.1",
     "framer-motion": "^12.40.0",
     "jsonwebtoken": "^9.0.3",
@@ -38,6 +41,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.7",
     "tailwindcss": "^4",
+    "trigger.dev": "^4.9.10",
     "typescript": "^5"
   }
 }
